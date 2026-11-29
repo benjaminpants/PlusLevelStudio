@@ -78,10 +78,10 @@ namespace PlusStudioLevelFormat
             return new UnityColor(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
         }
 
-        private static byte ConvertBoolArrayToByte(bool[] source)
+        public static byte ConvertBoolArrayToByte(bool[] source)
         {
+            if (source.Length > 8) throw new InvalidDataException("source cannot be longer than 8!");
             byte result = 0;
-            // This assumes the array never contains more than 8 elements!
             int index = 8 - source.Length;
 
             // Loop through the array
@@ -97,7 +97,7 @@ namespace PlusStudioLevelFormat
             return result;
         }
 
-        private static bool[] ConvertByteToBoolArray(byte b)
+        public static bool[] ConvertByteToBoolArray(byte b)
         {
             // prepare the return result
             bool[] result = new bool[8];

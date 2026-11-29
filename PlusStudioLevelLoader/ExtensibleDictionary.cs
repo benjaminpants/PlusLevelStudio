@@ -20,7 +20,18 @@ namespace PlusStudioLevelLoader
 
         public ICollection<T> Values => BuildInternalCombinedDictionary().Values;
 
-        public int Count => BuildInternalCombinedDictionary().Count;
+        public int Count
+        {
+            get
+            {
+                int count = internalDict.Count;
+                foreach (var item in extends)
+                {
+                    count += item.dictionary.Count;
+                }
+                return count;
+            }
+        }
 
         public bool IsReadOnly => false;
 
@@ -38,7 +49,8 @@ namespace PlusStudioLevelLoader
             {
                 return v;
             }
-            throw new KeyNotFoundException("Key " + key + " not found!");
+            if (LevelLoaderPlugin.crashIfKeyMissing) { throw new KeyNotFoundException("Key " + key + " not found!"); }
+            return default;
         }
 
         public void Set(string key, T value)

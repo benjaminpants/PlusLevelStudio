@@ -39,6 +39,8 @@ namespace PlusStudioLevelLoader
         public ExtensibleDictionary<Sticker> stickerAliases = new ExtensibleDictionary<Sticker>();
         public ExtensibleDictionary<RoomAsset> roomAssetAliases = new ExtensibleDictionary<RoomAsset>();
 
+        public static bool crashIfKeyMissing = true;
+
         public Pickup stickerPickupPre;
 
         void Awake()
@@ -47,6 +49,10 @@ namespace PlusStudioLevelLoader
             harmony.PatchAllConditionals();
             LoadingEvents.RegisterOnAssetsLoaded(Info, LoadEnumerator(), LoadingEventOrder.Pre);
             Instance = this;
+            crashIfKeyMissing = Config.Bind("Debug",
+                "ExtensibleDictionary Missing Key Exceptions",
+                true,
+                "If true, ExtensibleDictionary will throw a Missing Key Exception if it can't find a key, otherwise it will return the default value, which is likely to cause errors in other places.").Value;
         }
 
         IEnumerator LoadEnumerator()
@@ -84,6 +90,7 @@ namespace PlusStudioLevelLoader
             roomTextureAliases.Add("Black", textures.First(x => x.name == "BlackTexture"));
             roomTextureAliases.Add("Vent", textures.First(x => x.name == "Vent_Base"));
             roomTextureAliases.Add("PlasticTable", textures.First(x => x.name == "PlasticTable"));
+            roomTextureAliases.Add("placeholder", textures.First(x => x.name == "Placeholder_Wall"));
             roomTextureAliases.Add(string.Empty, null); // lol
 
             roomTextureAliases.Add("ElevatorFloor", textures.First(x => x.name == "ElFloor"));

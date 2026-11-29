@@ -109,6 +109,7 @@ namespace PlusLevelStudio
         public static string customContentPath => Path.Combine(basePath, "User Content");
         public static string customTexturePath => Path.Combine(customContentPath, "Textures");
         public static string customSkyboxPath => Path.Combine(customContentPath, "Skyboxes");
+        public static string customBillboardPath => Path.Combine(customContentPath, "Billboards");
         public static string customPostersPath => Path.Combine(customContentPath, "Posters");
         public static string customThumbnailsPath => Path.Combine(customContentPath, "Thumbnails");
 
@@ -240,6 +241,7 @@ namespace PlusLevelStudio
             Directory.CreateDirectory(customThumbnailsPath);
             Directory.CreateDirectory(campaignFilePath);
             Directory.CreateDirectory(customSkyboxPath);
+            Directory.CreateDirectory(customBillboardPath);
 
             EditorController.maxUndos = Config.Bind("General",
                 "Max Undos",
