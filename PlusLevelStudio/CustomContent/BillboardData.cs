@@ -79,8 +79,8 @@ namespace PlusLevelStudio.CustomContent
             GameObject baseObject = new GameObject();
             baseObject.ConvertToPrefab(true);
             RendererContainer container = baseObject.AddComponent<RendererContainer>();
-            (GameObject, Renderer, UnityEngine.Object[]) data = billboarded ? GenerateGameObjectBillboard(texture, offTexture, textureLightGuide, offTextureLightGuide) : GenerateGameObjectQuad(texture, offTexture, textureLightGuide, offTextureLightGuide);
-            container.renderers = new Renderer[] { data.Item2 };
+            (GameObject, Renderer[], UnityEngine.Object[]) data = billboarded ? GenerateGameObjectBillboard(texture, offTexture, textureLightGuide, offTextureLightGuide) : GenerateGameObjectQuad(texture, offTexture, textureLightGuide, offTextureLightGuide);
+            container.renderers = data.Item2;
             data.Item1.transform.SetParent(container.transform);
             if (!billboarded && forLight)
             {
@@ -89,7 +89,7 @@ namespace PlusLevelStudio.CustomContent
             return baseObject;
         }
 
-        (GameObject, Renderer, UnityEngine.Object[]) GenerateGameObjectBillboard(Texture2D texture, Texture2D offTexture, Texture2D textureLightGuide, Texture2D offTextureLightGuide)
+        (GameObject, Renderer[], UnityEngine.Object[]) GenerateGameObjectBillboard(Texture2D texture, Texture2D offTexture, Texture2D textureLightGuide, Texture2D offTextureLightGuide)
         {
             UnityEngine.Object[] createdObjects = new UnityEngine.Object[2]; // one for the sprite, one for the material.
             GameObject newObject = new GameObject();
@@ -104,11 +104,13 @@ namespace PlusLevelStudio.CustomContent
             {
                 renderer.material.SetTexture("_LightGuide", textureLightGuide);
             }
-            return (newObject, renderer, createdObjects);
+            return (newObject, new Renderer[] { renderer }, createdObjects);
         }
 
-        (GameObject, Renderer, UnityEngine.Object[]) GenerateGameObjectQuad(Texture2D texture, Texture2D offTexture, Texture2D textureLightGuide, Texture2D offTextureLightGuide)
+        (GameObject, Renderer[], UnityEngine.Object[]) GenerateGameObjectQuad(Texture2D texture, Texture2D offTexture, Texture2D textureLightGuide, Texture2D offTextureLightGuide)
         {
+            GameObject quadSideA = LevelStudioPlugin.CreateQuad(texture.name, inWorldMaterial, Vector3.zero, Vector3.zero);
+            GameObject quadSideB = LevelStudioPlugin.CreateQuad(texture.name, inWorldMaterial, Vector3.zero, new Vector3(0f,180f,0f));
             throw new NotImplementedException();
         }
     }
