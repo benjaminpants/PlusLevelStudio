@@ -2,6 +2,7 @@
 using MTM101BaldAPI;
 using MTM101BaldAPI.AssetTools;
 using MTM101BaldAPI.UI;
+using Newtonsoft.Json;
 using PlusLevelStudio.Editor;
 using PlusStudioLevelLoader;
 using System;
@@ -611,6 +612,123 @@ namespace PlusLevelStudio.CustomContent
         public override PosterObject GeneratePosterObject(string id, string text)
         {
             return LevelStudioPlugin.Instance.GenerateBulletInPoster(id, text, font);
+        }
+    }
+
+    public class BillboardContentHandler : EditorCustomContentHandler
+    {
+        public ExtensibleDictionaryExtension<GameObject> objectExtension = new ExtensibleDictionaryExtension<GameObject>();
+        public ExtensibleDictionaryExtension<EditorBasicObject> editorVisualExtension = new ExtensibleDictionaryExtension<EditorBasicObject>();
+        public Dictionary<string, List<UnityEngine.Object>> toCleanUp = new Dictionary<string, List<UnityEngine.Object>>();
+
+        public override bool AddElementOfType(EditorCustomContentEntry entry)
+        {
+            if (objectExtension.dictionary.ContainsKey(entry.id)) return false;
+            LevelLoaderPlugin.Instance.basicObjects.AddExtensionIfNotPresent(objectExtension);
+            LevelStudioPlugin.Instance.basicObjectDisplays.AddExtensionIfNotPresent(editorVisualExtension);
+            BillboardData data;
+            if (entry.usingFilePath)
+            {
+                data = JsonConvert.DeserializeObject<BillboardData>(File.ReadAllText(Path.Combine(LevelStudioPlugin.customBillboardPath, entry.filePath)));
+                data.FillInTexturesFromFolder(Path.GetDirectoryName(Path.Combine(LevelStudioPlugin.customBillboardPath, entry.filePath)));
+            }
+            else
+            {
+                BinaryReader reader = new BinaryReader(new MemoryStream(entry.GetData()));
+                data = BillboardData.ReadFrom(reader);
+            }
+            HandleAndAddBillboard(data);
+            return true;
+        }
+
+        public virtual void HandleAndAddBillboard(BillboardData data)
+        {
+
+        }
+
+        public override void CleanupContent()
+        {
+            string[] keys = toCleanUp.Keys.ToArray();
+            foreach (var key in keys)
+            {
+                CleanupEntry(key);
+            }
+        }
+
+        public virtual void CleanupEntry(string key)
+        {
+            if (!toCleanUp.ContainsKey(key)) throw new Exception("Attempted to cleanup entry not present in cleanup dictionary!");
+            UnityEngine.Object.Destroy(objectExtension.dictionary[key]);
+            UnityEngine.Object.Destroy(editorVisualExtension.dictionary[key]);
+            toCleanUp[key].ForEach(val => UnityEngine.Object.Destroy(val));
+            toCleanUp.Remove(key);
+            objectExtension.dictionary.Remove(key);
+            editorVisualExtension.dictionary.Remove(key);
+        }
+
+        public override void ClearAndCleanupEntriesNotInPackage(EditorCustomContentPackage package)
+        {
+            List<EditorCustomContentEntry> objectEntries = package.GetAllOfTypes(handledTypes);
+            List<string> objectEntriesKeyedForRemoval = new List<string>();
+            foreach (KeyValuePair<string, List<UnityEngine.Object>> kvp in toCleanUp)
+            {
+                if (objectEntries.Find(x => x.id == kvp.Key) == null)
+                {
+                    objectEntriesKeyedForRemoval.Add(kvp.Key);
+                }
+            }
+            for (int i = 0; i < objectEntriesKeyedForRemoval.Count; i++)
+            {
+                CleanupEntry(objectEntriesKeyedForRemoval[i]);
+            }
+        }
+
+        public override void ClearEntriesNotInEditor(EditorController edCont, EditorCustomContentPackage package)
+        {
+            List<EditorCustomContentEntry> entriesQueuedForDeletion = new List<EditorCustomContentEntry>();
+            List<EditorCustomContentEntry> objectEntries = GetHandledEntries(package);
+            foreach (EditorCustomContentEntry entry in objectEntries)
+            {
+                if (edCont.levelData.objects.Count(x => x.prefab == entry.id) == 0)
+                {
+                    entriesQueuedForDeletion.Add(entry);
+                }
+            }
+            entriesQueuedForDeletion.Do(x => package.entries.Remove(x));
+        }
+
+        public override int EditorRemoveAllUsing(EditorController edCont, EditorCustomContentPackage package, string id)
+        {
+            edCont.AddUndo();
+            int deleted = 0;
+            foreach (var item in edCont.levelData.objects.Where(x => x.prefab == id).ToList())
+            {
+                if (item.OnDelete(edCont.levelData))
+                {
+                    deleted++;
+                }
+            }
+            package.entries.RemoveAll(x => x.id == id);
+            CleanupEntry(id);
+            return deleted;
+        }
+
+        public override int EditorUsingElementCount(EditorController edCont, string id)
+        {
+            int count = 0;
+            foreach (var item in edCont.levelData.objects.Where(x => x.prefab == id).ToList())
+            {
+                if (item.OnDelete(edCont.levelData))
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        public override void LoadFromPackage(EditorCustomContentPackage package)
+        {
+            throw new NotImplementedException();
         }
     }
 }

@@ -2,6 +2,7 @@
 using MTM101BaldAPI.AssetTools;
 using MTM101BaldAPI.Registers;
 using MTM101BaldAPI.UI;
+using Newtonsoft.Json;
 using PlusLevelStudio.Editor;
 using PlusStudioLevelLoader;
 using System;
@@ -305,6 +306,8 @@ namespace PlusLevelStudio.CustomContent
         {
             switch (contentType)
             {
+                case "billboard":
+                    throw new NotImplementedException("billboard GetdataFromFilePath not implemented yet.");
                 case "texture":
                     return File.ReadAllBytes(Path.Combine(LevelStudioPlugin.customTexturePath, filePath));
                 case "thumbnail":
