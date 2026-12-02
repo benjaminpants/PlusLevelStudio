@@ -47,7 +47,7 @@
 			"name":"CeilText",
 			"type":"text",
 			"anchoredPosition":[136,74],
-			"size":[64,28],
+			"size":[70,28],
 			"pivot":"#center",
 			"anchorMin":"#center",
 			"anchorMax":"#center",
