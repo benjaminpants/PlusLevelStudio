@@ -19,10 +19,5 @@ namespace PlusLevelStudio.Editor.Tools.Customs
         {
             return EditorController.Instance.CreateUI<CustomPosterSettingsUI>("BulletInCustomizer");
         }
-
-        public override PosterObject GeneratePoster(string id, string text)
-        {
-            return LevelStudioPlugin.Instance.GenerateBulletInPoster(currentId, text, BaldiFonts.ComicSans18);
-        }
     }
 }

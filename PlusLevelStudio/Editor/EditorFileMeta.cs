@@ -10,7 +10,7 @@ namespace PlusLevelStudio.Editor
 {
     public class EditorFileMeta
     {
-        public const byte version = 2; // so we can read files from older versions before EditorFileMeta was introduced. 0 is pre-walls with 1 being post-walls.
+        public const byte version = 3; // so we can read files from older versions before EditorFileMeta was introduced. 0 is pre-walls with 1 being post-walls.
         public string editorMode;
         public string[] toolbarTools = new string[9];
         public Vector3 cameraPosition;
@@ -49,6 +49,13 @@ namespace PlusLevelStudio.Editor
             }
             meta.cameraPosition = reader.ReadUnityVector3().ToUnity();
             meta.cameraRotation = reader.ReadUnityQuaternion().ToUnity();
+            if (version <= 2)
+            {
+                for (int i = 0; i < meta.toolbarTools.Length; i++)
+                {
+                    meta.toolbarTools[i] = meta.toolbarTools[i].Replace(" (PosterObject)", string.Empty);
+                }
+            }
             return meta;
         }
     }

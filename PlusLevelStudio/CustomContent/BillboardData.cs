@@ -159,7 +159,7 @@ namespace PlusLevelStudio.CustomContent
             return null;
         }
 
-        public GameObject GenerateGameObject(bool forLight)
+        public (GameObject, UnityEngine.Object[]) GenerateGameObject(bool forLight)
         {
             GameObject baseObject = new GameObject();
             baseObject.ConvertToPrefab(true);
@@ -182,7 +182,7 @@ namespace PlusLevelStudio.CustomContent
                 data.Item1.AddComponent<BillboardUpdater>();
                 data.Item1.layer = LayerMask.NameToLayer("Ignore Raycast");
             }
-            return baseObject;
+            return (baseObject, data.Item3);
         }
 
         (GameObject, Renderer[], UnityEngine.Object[]) GenerateGameObjectBillboard()

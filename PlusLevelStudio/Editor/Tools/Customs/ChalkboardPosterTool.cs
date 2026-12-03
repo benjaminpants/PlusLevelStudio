@@ -18,10 +18,5 @@ namespace PlusLevelStudio.Editor.Tools.Customs
         {
             return EditorController.Instance.CreateUI<CustomPosterSettingsUI>("ChalkBoardCustomizer");
         }
-
-        public override PosterObject GeneratePoster(string id, string text)
-        {
-            return LevelStudioPlugin.Instance.GenerateChalkPoster(currentId, text);
-        }
     }
 }

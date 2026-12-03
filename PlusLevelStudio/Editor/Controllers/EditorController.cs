@@ -1196,6 +1196,23 @@ namespace PlusLevelStudio.Editor
             }
         }
 
+        // TODO: create version that scans for multiple tools for performance reasons?
+        public EditorTool FindToolViaID(string id)
+        {
+            foreach (BaseToolboxPage page in currentMode.availableTools.Values)
+            {
+                EditorTool[] pageTools = page.GetAllToolsIncludingSubpages(this);
+                for (int j = 0; j < pageTools.Length; j++)
+                {
+                    if (pageTools[j].id == id)
+                    {
+                        return pageTools[j];
+                    }
+                }
+            }
+            return null;
+        }
+
         public void LoadToolbar(string[] tools)
         {
             for (int i = 0; i < hotSlots.Length; i++)
@@ -1207,18 +1224,7 @@ namespace PlusLevelStudio.Editor
                 }
                 foreach (BaseToolboxPage page in currentMode.availableTools.Values)
                 {
-                    EditorTool[] pageTools = page.GetAllToolsIncludingSubpages(this);
-                    bool breakOut = false;
-                    for (int j = 0; j < pageTools.Length; j++)
-                    {
-                        if (pageTools[j].id == tools[i])
-                        {
-                            hotSlots[i].currentTool = pageTools[j];
-                            breakOut = true;
-                            break;
-                        }
-                    }
-                    if (breakOut) break;
+                    hotSlots[i].currentTool = FindToolViaID(tools[i]);
                 }
                 //hotSlots[i].currentTool = currentMode.availableTools.Values.Select(x => x.First(z => z.id == currentMode.defaultTools[i])).First();
             }

@@ -374,7 +374,7 @@ namespace PlusLevelStudio
         /// Automatically generates a visual for the specified BasicObject and sets up its collision.
         /// If you aren't using useRegularColliderAsEditorHitbox, be sure to assign EditorBasicObject's .editorCollider variable.
         /// </summary>
-        /// <param name="key">The key to use in the dictionary.</param>
+        /// <param name="key">The key to use in the dictionary, if null or empty, it will not get added to the dictionary.</param>
         /// <param name="obj">The prefab to copy.</param>
         /// <param name="useRegularColliderAsEditorHitbox">If true, a copy of the regular collider for the object will be created based off the first found collider.</param>
         /// <returns></returns>
@@ -438,6 +438,7 @@ namespace PlusLevelStudio
                 }
                 basic.editorCollider = edCollider;
             }
+            if (string.IsNullOrEmpty(key)) return basic;
             LevelStudioPlugin.Instance.basicObjectDisplays.Add(key, basic);
             return basic;
         }

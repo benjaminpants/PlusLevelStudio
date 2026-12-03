@@ -619,13 +619,23 @@ namespace PlusLevelStudio.CustomContent
     {
         public ExtensibleDictionaryExtension<GameObject> objectExtension = new ExtensibleDictionaryExtension<GameObject>();
         public ExtensibleDictionaryExtension<EditorBasicObject> editorVisualExtension = new ExtensibleDictionaryExtension<EditorBasicObject>();
-        public Dictionary<string, List<UnityEngine.Object>> toCleanUp = new Dictionary<string, List<UnityEngine.Object>>();
+        public Dictionary<string, UnityEngine.Object[]> toCleanUp = new Dictionary<string, UnityEngine.Object[]>();
+
+        public BillboardContentHandler()
+        {
+            handledTypes = new string[] { "billboard" };
+        }
+
+        public virtual void InitializeExtensions()
+        {
+            LevelLoaderPlugin.Instance.basicObjects.AddExtensionIfNotPresent(objectExtension);
+            LevelStudioPlugin.Instance.basicObjectDisplays.AddExtensionIfNotPresent(editorVisualExtension);
+        }
 
         public override bool AddElementOfType(EditorCustomContentEntry entry)
         {
             if (objectExtension.dictionary.ContainsKey(entry.id)) return false;
-            LevelLoaderPlugin.Instance.basicObjects.AddExtensionIfNotPresent(objectExtension);
-            LevelStudioPlugin.Instance.basicObjectDisplays.AddExtensionIfNotPresent(editorVisualExtension);
+            InitializeExtensions();
             BillboardData data;
             if (entry.usingFilePath)
             {
@@ -637,13 +647,21 @@ namespace PlusLevelStudio.CustomContent
                 BinaryReader reader = new BinaryReader(new MemoryStream(entry.GetData()));
                 data = BillboardData.ReadFrom(reader);
             }
-            HandleAndAddBillboard(data);
+            HandleAndAddBillboard(entry.id, data);
             return true;
         }
 
-        public virtual void HandleAndAddBillboard(BillboardData data)
+        public virtual void HandleAndAddBillboard(string key, BillboardData data)
         {
-
+            (GameObject, UnityEngine.Object[]) tuple = data.GenerateGameObject(false);
+            GameObject obj = tuple.Item1;
+            objectExtension.dictionary.Add(key, obj);
+            toCleanUp.Add(key, tuple.Item2);
+            EditorBasicObject generatedBasicObject = EditorInterface.AddObjectVisual(null, obj, true);
+            SphereCollider tempCollider = generatedBasicObject.gameObject.AddComponent<SphereCollider>();
+            tempCollider.radius = 1f;
+            generatedBasicObject.editorCollider = tempCollider;
+            editorVisualExtension.dictionary.Add(key, generatedBasicObject);
         }
 
         public override void CleanupContent()
@@ -660,7 +678,7 @@ namespace PlusLevelStudio.CustomContent
             if (!toCleanUp.ContainsKey(key)) throw new Exception("Attempted to cleanup entry not present in cleanup dictionary!");
             UnityEngine.Object.Destroy(objectExtension.dictionary[key]);
             UnityEngine.Object.Destroy(editorVisualExtension.dictionary[key]);
-            toCleanUp[key].ForEach(val => UnityEngine.Object.Destroy(val));
+            toCleanUp[key].Do(val => UnityEngine.Object.Destroy(val));
             toCleanUp.Remove(key);
             objectExtension.dictionary.Remove(key);
             editorVisualExtension.dictionary.Remove(key);
@@ -670,7 +688,7 @@ namespace PlusLevelStudio.CustomContent
         {
             List<EditorCustomContentEntry> objectEntries = package.GetAllOfTypes(handledTypes);
             List<string> objectEntriesKeyedForRemoval = new List<string>();
-            foreach (KeyValuePair<string, List<UnityEngine.Object>> kvp in toCleanUp)
+            foreach (KeyValuePair<string, UnityEngine.Object[]> kvp in toCleanUp)
             {
                 if (objectEntries.Find(x => x.id == kvp.Key) == null)
                 {
@@ -728,7 +746,12 @@ namespace PlusLevelStudio.CustomContent
 
         public override void LoadFromPackage(EditorCustomContentPackage package)
         {
-            throw new NotImplementedException();
+            InitializeExtensions();
+            List<EditorCustomContentEntry> entries = package.GetAllOfTypes(handledTypes);
+            foreach (EditorCustomContentEntry entry in entries)
+            {
+                AddElementOfType(entry);
+            }
         }
     }
 }

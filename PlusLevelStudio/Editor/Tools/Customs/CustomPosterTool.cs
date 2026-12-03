@@ -10,7 +10,44 @@ using UnityEngine;
 
 namespace PlusLevelStudio.Editor.Tools.Customs
 {
-    public class CustomPosterTool : PlaceAndRotateTool
+    public class CustomPosterTool : CustomContentToolBase
+    {
+        public override string id => "custom_imageposter";
+
+        protected override string fileExtension => "png";
+
+        protected override string folderPath => LevelStudioPlugin.customPostersPath;
+
+        protected override string contentIdPrefix => "cstm_simple_";
+
+        protected override string toolIdPrefix => "poster_";
+
+        public CustomPosterTool()
+        {
+            sprite = LevelStudioPlugin.Instance.uiAssetMan.Get<Sprite>("Tools/" + id);
+        }
+
+        public override EditorTool OnSubmit(string path, string relativePath, string relativePathNoExtension, string currentId)
+        {
+            Texture2D texture = AssetLoader.TextureFromFile(path);
+            if ((texture.width != 256) || (texture.height != 256))
+            {
+                UnityEngine.Object.Destroy(texture);
+                EditorController.Instance.TriggerError("Ed_Error_MustBe256");
+                return null;
+            }
+            UnityEngine.Object.Destroy(texture);
+            lastUsedFile = relativePathNoExtension;
+            EditorCustomContentEntry entry = new EditorCustomContentEntry("imageposter", currentId, relativePath);
+            if (EditorController.Instance.customContent.GetHandlerFor("imageposter").AddElementOfType(entry))
+            {
+                EditorController.Instance.customContentPackage.entries.Add(entry);
+            }
+            return EditorController.Instance.FindToolViaID(toolIdPrefix + currentId);
+        }
+    }
+
+    public class CustomPosterToolLegacy : PlaceAndRotateTool
     {
         public override string id => "custom_imageposter";
         protected UIExchangeHandler currentPopup;
@@ -19,7 +56,7 @@ namespace PlusLevelStudio.Editor.Tools.Customs
         protected string lastUsedFile = string.Empty;
         protected string currentId = string.Empty;
 
-        public CustomPosterTool()
+        public CustomPosterToolLegacy()
         {
             sprite = LevelStudioPlugin.Instance.uiAssetMan.Get<Sprite>("Tools/" + id);
         }

@@ -36,6 +36,7 @@ namespace PlusLevelStudio.CustomContent
             handlers.Add(new BulletInPosterContentHandler("bulletinsmallposter", BaldiFonts.ComicSans12));
             handlers.Add(new CustomNPCContentHandler());
             handlers.Add(new CustomSkyboxContentHandler());
+            handlers.Add(new BillboardContentHandler());
             foreach (var item in onCreation)
             {
                 item.Invoke(this);
