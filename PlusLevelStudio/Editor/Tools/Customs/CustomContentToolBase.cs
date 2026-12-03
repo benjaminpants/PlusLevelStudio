@@ -7,68 +7,25 @@ using UnityEngine;
 
 namespace PlusLevelStudio.Editor.Tools.Customs
 {
-    public abstract class CustomContentToolBase : EditorTool
+    public abstract class CustomContentToolBase : TextPopupAndSwitchTool
     {
-        protected UIExchangeHandler currentPopup;
-        protected string lastUsedFile;
         protected abstract string fileExtension { get; }
         protected abstract string folderPath { get; }
         protected abstract string contentIdPrefix { get; }
         protected abstract string toolIdPrefix { get; }
-        protected int frameDelay = 0;
-        protected EditorTool queuedTool = null;
-        public override void Begin()
+
+        public override UIExchangeHandler CreatePopUp()
         {
-            currentPopup = EditorController.Instance.CreateUIFileBrowser(folderPath, lastUsedFile, fileExtension, false, OnSubmitRaw);
+            return EditorController.Instance.CreateUIFileBrowser(folderPath, lastUsedText, fileExtension, false, OnSubmit);
         }
 
-        public override void Update()
-        {
-            if (frameDelay > 0)
-            {
-                if (frameDelay == 1)
-                {
-                    EditorController.Instance.SwitchToTool(queuedTool);
-                    queuedTool = null;
-                }
-                frameDelay--;
-                return;
-            }
-            if (currentPopup == null)
-            {
-                EditorController.Instance.SwitchToTool(null);
-            }
-        }
-
-        public override bool Cancelled()
-        {
-            return true;
-        }
-
-        public override void Exit()
-        {
-            queuedTool = null;
-            frameDelay = 0;
-            currentPopup = null;
-        }
-
-        public override bool MousePressed()
-        {
-            return false;
-        }
-
-        public override bool MouseReleased()
-        {
-            return false;
-        }
-
-        protected bool OnSubmitRaw(string path)
+        public override bool OnSubmit(string path)
         {
             EditorCustomContentHelpers.GetRelativePathsAndID(folderPath, path, out string relativePath, out string relativePathNoExtension, out string idSuff);
             string currentId = contentIdPrefix + idSuff;
             if (EditorController.Instance.customContentPackage.entries.Find(x => x.id == currentId) != null)
             {
-                lastUsedFile = relativePathNoExtension;
+                lastUsedText = relativePathNoExtension;
                 EditorTool foundTool = EditorController.Instance.FindToolViaID(toolIdPrefix + currentId);
                 if (foundTool == null)
                 {
@@ -76,17 +33,15 @@ namespace PlusLevelStudio.Editor.Tools.Customs
                     EditorController.Instance.SwitchToTool(null);
                     return true;
                 }
-                frameDelay = 2;
-                queuedTool = foundTool;
+                SetTargetTool(foundTool);
                 return true;
             }
-            EditorTool toSwitchTo = OnSubmit(path, relativePath, relativePathNoExtension, currentId);
+            EditorTool toSwitchTo = OnUncreatedCCSubmit(path, relativePath, relativePathNoExtension, currentId);
             if (toSwitchTo == null) return false;
-            frameDelay = 2;
-            queuedTool = toSwitchTo;
+            SetTargetTool(toSwitchTo);
             return true;
         }
 
-        public abstract EditorTool OnSubmit(string path, string relativePath, string relativePathNoExtension, string id);
+        public abstract EditorTool OnUncreatedCCSubmit(string path, string relativePath, string relativePathNoExtension, string id);
     }
 }

@@ -27,7 +27,7 @@ namespace PlusLevelStudio.Editor.Tools.Customs
             sprite = LevelStudioPlugin.Instance.uiAssetMan.Get<Sprite>("Tools/" + id);
         }
 
-        public override EditorTool OnSubmit(string path, string relativePath, string relativePathNoExtension, string currentId)
+        public override EditorTool OnUncreatedCCSubmit(string path, string relativePath, string relativePathNoExtension, string currentId)
         {
             Texture2D texture = AssetLoader.TextureFromFile(path);
             if ((texture.width != 256) || (texture.height != 256))
@@ -37,7 +37,7 @@ namespace PlusLevelStudio.Editor.Tools.Customs
                 return null;
             }
             UnityEngine.Object.Destroy(texture);
-            lastUsedFile = relativePathNoExtension;
+            lastUsedText = relativePathNoExtension;
             EditorCustomContentEntry entry = new EditorCustomContentEntry("imageposter", currentId, relativePath);
             if (EditorController.Instance.customContent.GetHandlerFor("imageposter").AddElementOfType(entry))
             {
