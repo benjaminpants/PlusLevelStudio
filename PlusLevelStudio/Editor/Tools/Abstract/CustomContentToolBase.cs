@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
-namespace PlusLevelStudio.Editor.Tools.Customs
+namespace PlusLevelStudio.Editor.Tools
 {
     public abstract class CustomContentToolBase : TextPopupAndSwitchTool
     {
