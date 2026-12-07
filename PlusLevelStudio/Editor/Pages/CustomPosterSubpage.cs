@@ -69,53 +69,28 @@ namespace PlusLevelStudio.Editor.Pages
         }
     }
 
-    public class CustomPosterSubpage : AbstractToolboxSubPage
+    public class CustomPosterSubpage : CustomContentSubpage<PosterTool>
     {
-        public List<EditorTool> tools = new List<EditorTool>();
-        public List<PosterTool> customTools = new List<PosterTool>();
+        protected string[] _handledTypes = new string[] { "imageposter", "baldisaysposter", "chalkboardposter", "bulletinposter", "bulletinsmallposter" };
+        public override string[] handledTypes => _handledTypes;
 
-        public override bool Add(EditorTool tool)
+        public override AbstractToolboxSubPage MakeCopy()
         {
-            tools.Add(tool);
-            return true;
-        }
-
-        public override bool AddToStart(EditorTool tool)
-        {
-            tools.Insert(0, tool);
-            return true;
-        }
-
-        public override int GetCount(EditorController controller)
-        {
-            return tools.Count + customTools.Count;
-        }
-
-        public override string GetName()
-        {
-            return LocalizationManager.Instance.GetLocalizedText("Ed_SubCategory_Custom");
-        }
-
-        public void RefreshForTextPosterHandler(EditorController controller, Dictionary<string, PosterObject> stpr, string handlerName, string namePre, HashSet<string> foundKeys)
-        {
-            foreach (var kvp in stpr)
+            return new CustomPosterSubpage()
             {
-                foundKeys.Add(kvp.Key);
-                if (customTools.Find(x => kvp.Key == x.type) == null)
-                {
-                    customTools.Add(new PremadeCustomPosterTool(namePre + kvp.Key.GetHashCode(), kvp.Value.textData[0].textKey, handlerName, kvp.Key, LevelStudioPlugin.Instance.GenerateOrGetSmallPosterSprite(kvp.Value, false))
-                    {
-                        frameOverride = LevelStudioPlugin.Instance.uiAssetMan.Get<Sprite>("SlotIndividualCustom")
-                    });
-                }
-            }
+                tools = new List<EditorTool>(tools)
+            };
         }
 
-        public void CheckForAndRefreshToolList(EditorController controller)
+        protected override void CheckForAndRefreshToolListSpecific(EditorController controller, EditorCustomContentHandler handler, string handlerName, HashSet<string> foundKeys)
         {
-            if (controller == null) return;
-            CustomImagePosterContentHandler imageHandler = (CustomImagePosterContentHandler)controller.customContent.GetHandlerFor("imageposter");
-            HashSet<string> foundKeys = new HashSet<string>();
+            if (handlerName == "imageposter") { HandleImagePoster(controller, (CustomImagePosterContentHandler)handler, foundKeys); return; }
+            if (!(handler is CustomTextPosterContentHandler)) throw new NotImplementedException("Unknown handled custom poster type: " + handler.GetType().Name);
+            RefreshForTextPosterHandler(controller, (CustomTextPosterContentHandler)handler, handlerName, foundKeys);
+        }
+
+        protected void HandleImagePoster(EditorController controller, CustomImagePosterContentHandler imageHandler, HashSet<string> foundKeys)
+        {
             foreach (var kvp in imageHandler.extend.dictionary)
             {
                 foundKeys.Add(kvp.Key);
@@ -133,73 +108,42 @@ namespace PlusLevelStudio.Editor.Pages
                     });
                 }
             }
-            RefreshForTextPosterHandler(controller, ((CustomTextPosterContentHandler)controller.customContent.GetHandlerFor("baldisaysposter")).extend.dictionary, "baldisaysposter", "Baldi Says #", foundKeys);
-            RefreshForTextPosterHandler(controller, ((CustomTextPosterContentHandler)controller.customContent.GetHandlerFor("chalkboardposter")).extend.dictionary, "chalkboardposter", "Chalkboard #", foundKeys);
-            RefreshForTextPosterHandler(controller, ((CustomTextPosterContentHandler)controller.customContent.GetHandlerFor("bulletinposter")).extend.dictionary, "bulletinposter", "Bulletin #", foundKeys);
-            RefreshForTextPosterHandler(controller, ((CustomTextPosterContentHandler)controller.customContent.GetHandlerFor("bulletinsmallposter")).extend.dictionary, "bulletinsmallposter", "Bulletin Small #", foundKeys);
-            List<PosterTool> toClean = new List<PosterTool>();
-            foreach (PosterTool pTool in customTools)
+        }
+
+        protected void RefreshForTextPosterHandler(EditorController controller, CustomTextPosterContentHandler handler, string handlerName, HashSet<string> foundKeys)
+        {
+            string namePre = handlerName;
+            switch (handlerName)
             {
-                if (!foundKeys.Contains(pTool.type))
+                case "baldisaysposter":
+                    namePre = "Baldi Says #";
+                    break;
+                case "chalkboardposter":
+                    namePre = "Chalkboard #";
+                    break;
+                case "bulletinposter":
+                    namePre = "Bulletin #";
+                    break;
+                case "bulletinsmallposter":
+                    namePre = "Bulletin Small #";
+                    break;
+            }
+            foreach (var kvp in handler.extend.dictionary)
+            {
+                foundKeys.Add(kvp.Key);
+                if (customTools.Find(x => kvp.Key == x.type) == null)
                 {
-                    toClean.Add(pTool);
+                    customTools.Add(new PremadeCustomPosterTool(namePre + kvp.Key.GetHashCode(), kvp.Value.textData[0].textKey, handlerName, kvp.Key, LevelStudioPlugin.Instance.GenerateOrGetSmallPosterSprite(kvp.Value, false))
+                    {
+                        frameOverride = LevelStudioPlugin.Instance.uiAssetMan.Get<Sprite>("SlotIndividualCustom")
+                    });
                 }
             }
-            toClean.Do(x => CleanupPoster(x));
         }
 
-        public void CleanupPoster(PosterTool tool)
+        protected override string GetContentIdFromTool(PosterTool tool)
         {
-            GameObject.Destroy(tool.sprite.texture);
-            GameObject.Destroy(tool.sprite);
-            customTools.Remove(tool);
-            EditorController.Instance?.PurgeFromToolbar(tool);
-        }
-
-        public override EditorTool[] GetTools(EditorController controller)
-        {
-            List<EditorTool> combinedTools = new List<EditorTool>();
-            CheckForAndRefreshToolList(controller);
-            combinedTools.AddRange(customTools);
-            combinedTools.Reverse();
-            combinedTools.AddRange(tools);
-            return combinedTools.ToArray();
-        }
-
-        public override bool InsertRangeAfterId(string id, IEnumerable<EditorTool> tools)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override AbstractToolboxSubPage MakeCopy()
-        {
-            return new CustomPosterSubpage()
-            {
-                tools = new List<EditorTool>(tools)
-            };
-        }
-
-        public override bool Remove(EditorTool tool)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override bool RemoveById(string toolId)
-        {
-            throw new NotImplementedException();
-        }
-
-        public override void ResetState()
-        {
-            while (customTools.Count > 0)
-            {
-                CleanupPoster(customTools[0]);
-            }
-        }
-
-        public override bool IncludeInAll()
-        {
-            return true;
+            return tool.type;
         }
     }
 }

@@ -30,6 +30,10 @@ namespace PlusLevelStudio.UI
                 {
                     iconImage.sprite = null;
                     iconImage.color = Color.clear;
+                    if (deleteButton != null)
+                    {
+                        deleteButton.gameObject.SetActive(false);
+                    }
                     if (usesToolOverride)
                     {
                         slotImage.sprite = defaultSlotSprite;
