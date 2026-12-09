@@ -1,4 +1,5 @@
 ﻿using HarmonyLib;
+using MTM101BaldAPI;
 using MTM101BaldAPI.Reflection;
 using System;
 using System.Collections.Generic;
@@ -34,10 +35,15 @@ namespace PlusStudioLevelLoader.Patches
 
         public static void FinalizeStrange(LevelLoader loader, LevelData data)
         {
+            if (loader.levelAsset.IsPrefab())
+            {
+                Debug.Log("Level loader not removing mainHall due to being official level... (Loader Extension)");
+                return;
+            }
             Debug.Log("Level loader removing mainHall from rooms list... (Loader Extension)");
             if (!loader.Ec.rooms.Remove(loader.Ec.mainHall))
             {
-                Debug.LogWarning("No mainHall? What?");
+                Debug.Log("No mainhall to remove.");
             }
         }
 
