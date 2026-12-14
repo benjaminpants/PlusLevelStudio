@@ -131,6 +131,7 @@ namespace PlusLevelStudio
                     page.AddSubpage(new PosterObjectNameSubpage("Chk_", "chalkposter"));
                     page.AddSubpage(new PosterObjectNameSubpage("BLT_", "bulletinposter"));
                     page.AddSubpage(new PosterObjectNameSubpage("CLS_BaldiSays", "baldisaysposter"));
+                    page.AddSubpage(new PosterTextureNameSubpage("pri_", "officeposter", false));
                     break;
             }
             return page;
